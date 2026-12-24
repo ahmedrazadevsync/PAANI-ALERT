@@ -7,12 +7,19 @@
   <title>Paani Alert</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
-<body>
+<body id="top">
   <header>
     <a class="brand" href="./">💧 Paani Alert</a>
-    <a href="manager.html">Manager login</a>
+    <button id="menu" class="plain" aria-expanded="false" aria-controls="nav">☰ Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="./#top">Home</a>
+      <a href="./#points">Water points</a>
+      <a href="./#qr-codes">QR codes</a>
+      <a href="./#about">About</a>
+      <a href="manager.html">Manager login</a>
+    </nav>
   </header>
 
   <main>
@@ -29,7 +36,7 @@
       </div>
       </div>
       <p id="sample-note" class="message info" hidden>Points marked <b>Sample</b> are invented for this demo. They are not real Saylani water points.</p>
-      <div class="split">
+      <div id="points" class="split">
       <div>
       <div id="map" class="map" aria-label="Map of water points"></div>
       <p class="legend">
@@ -45,6 +52,42 @@
       <ul id="point-list" class="list"></ul>
       </div>
       </div>
+
+      <section id="qr-codes">
+        <h2>Scan a QR code to report</h2>
+        <p class="lead">Every water point has its own code. Point your phone camera at one and its report form opens.</p>
+        <div id="public-qr" class="qr-list"></div>
+        <button id="all-qr" class="wide" hidden></button>
+      </section>
+
+      <section id="about">
+        <h2>About Paani Alert</h2>
+        <div class="about-grid">
+          <article class="card">
+            <h3>🎯 Our purpose</h3>
+            <p>A water point can stay broken for days because nobody knows who to tell. Paani Alert follows every fault from the first report to the finished repair.</p>
+            <p lang="ur" dir="rtl">مقصد یہ ہے کہ خراب پانی کے پوائنٹ کی خبر جلد پہنچے اور مرمت جلدی ہو۔</p>
+          </article>
+          <article class="card">
+            <h3>🛠️ How it works</h3>
+            <ol>
+              <li>Scan the QR code and send a photo.</li>
+              <li>AI suggests the fault, and you can correct it.</li>
+              <li>A manager assigns a worker and follows the repair until it is fixed.</li>
+            </ol>
+          </article>
+          <article class="card">
+            <h3>👤 Who made this</h3>
+            <p class="maker">Ahmed Raza Shahzad</p>
+            <p>Made for CodeStorm Hack Day Karachi, December 2026.</p>
+          </article>
+          <article class="card demo">
+            <h3>⚠️ This is only a demo</h3>
+            <p>This website was made for a hackathon. It is not an official Saylani service. The water points are samples, and no worker will come for a report sent here.</p>
+            <p lang="ur" dir="rtl">یہ ویب سائٹ صرف ہیکاتھون کا ڈیمو ہے۔ یہاں رپورٹ بھیجنے سے اصل مرمت نہیں ہوگی۔</p>
+          </article>
+        </div>
+      </section>
     </section>
 
     <section id="report-view" class="form-page" hidden>
@@ -81,14 +124,24 @@
       <a class="button primary" href="./">Back to the map</a>
     </section>
   </main>
+  <footer>Demo project by Ahmed Raza Shahzad for CodeStorm Hack Day Karachi. Not an official Saylani service.</footer>
+
+  <dialog id="welcome" aria-labelledby="welcome-title">
+    <img class="art" src="art.svg" alt="" width="200" height="200">
+    <p class="urdu-title" lang="ur" dir="rtl">خوش آمدید</p>
+    <h2 id="welcome-title">Welcome to Paani Alert!</h2>
+    <p id="welcome-text"></p>
+    <p class="demo-line">This is a hackathon demo, not a real repair service.</p>
+    <form method="dialog"><button class="primary wide">Let's start · شروع کریں</button></form>
+  </dialog>
 
   <dialog id="qr-box"><div id="qr-show"></div><form method="dialog"><button class="primary wide">Close</button></form></dialog>
 
   <script src="supabase.js"></script>
   <script src="leaflet.js"></script>
   <script src="qrcode.js"></script>
-  <script src="config.js?v=4"></script>
-  <script src="common.js?v=4"></script>
-  <script src="report.js?v=4"></script>
+  <script src="config.js?v=5"></script>
+  <script src="common.js?v=5"></script>
+  <script src="report.js?v=5"></script>
 </body>
 </html>

@@ -6,9 +6,39 @@ let aiFault = null;
 let aiPicked = false;      // true while the selected fault is the AI's choice, not the person's
 let photoTurn = 0;         // ignores late answers about a photo that was replaced
 
+// ---------- Menu and welcome message ----------
+function setMenu(open) {
+  $('#nav').classList.toggle('open', open);
+  $('#menu').setAttribute('aria-expanded', open);
+}
+$('#menu').addEventListener('click', () => setMenu(!$('#nav').classList.contains('open')));
+$('#nav').addEventListener('click', () => setMenu(false));
+
+// Shown once per visit, and never to someone who scanned a QR code to report a fault.
+function welcome() {
+  try {
+    if (sessionStorage.getItem('welcomed')) return;
+    sessionStorage.setItem('welcomed', 'yes');
+  } catch { /* private browsing: just show it */ }
+  const text = 'Is a water point broken? Scan its QR code, add a photo, and AI will help you report the fault.';
+  const box = $('#welcome-text');
+  box.setAttribute('aria-label', text);
+  $('#welcome').showModal();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    box.textContent = text;
+    return;
+  }
+  let shown = 0;
+  const typing = setInterval(() => {
+    box.textContent = text.slice(0, ++shown);
+    if (shown === text.length || !$('#welcome').open) clearInterval(typing);
+  }, 28);
+}
+
 start();
 
 async function start() {
+  if (!new URLSearchParams(location.search).has('p')) welcome();
   if (!configured) return showMessage($('#page-message'), 'This site is not connected to its database yet.');
   showMessage($('#page-message'), 'Loading…', 'info');
   let points;
@@ -50,6 +80,17 @@ function showMap(points) {
         <button class="qr-button" data-qr="${esc(p.code)}" aria-label="Show QR code for ${esc(p.name)}">QR</button></li>`;
     }).join('') || '<li class="empty">No water point found.</li>';
   };
+  const drawCodes = (list) => { $('#public-qr').innerHTML = list.map(qrCard).join(''); };
+  drawCodes(points.slice(0, 6));
+  $('#all-qr').hidden = points.length <= 6;
+  $('#all-qr').textContent = `Show all ${points.length} QR codes`;
+  $('#all-qr').addEventListener('click', () => {
+    drawCodes(points);
+    $('#all-qr').hidden = true;
+  });
+  // The page was empty until now, so go to the section named in the link again.
+  if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+
   $('#search').addEventListener('input', drawList);
   $('#point-list').addEventListener('click', (event) => {
     const chosen = points.find((p) => p.code === event.target.dataset.qr);
