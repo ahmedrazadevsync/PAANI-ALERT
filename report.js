@@ -123,7 +123,7 @@ async function suggestFault(turn) {
   showMessage($('#ai-note'), 'AI is reading the photo…', 'info');
   let result = null;
   try {
-    const { data, error } = await db.functions.invoke('suggest-fault', { body: { image: await toBase64(photo) } });
+    const { data, error } = await db.functions.invoke('hyper-handler', { body: { image: await toBase64(photo) } });
     if (!error) result = data;
   } catch { /* handled below */ }
   if (turn !== photoTurn) return;
