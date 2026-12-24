@@ -46,10 +46,17 @@ function showMap(points) {
       const state = pointState(p);
       return `<li><a href="${esc(link(p))}">
         <span><b>${esc(p.name)}</b>${sampleTag(p)}<br><small>${esc(p.area)} · ${esc(p.code)}</small></span>
-        <span class="status ${state.cls}">${state.mark} ${state.label}</span></a></li>`;
+        <span class="status ${state.cls}">${state.mark} ${state.label}</span></a>
+        <button class="qr-button" data-qr="${esc(p.code)}" aria-label="Show QR code for ${esc(p.name)}">QR</button></li>`;
     }).join('') || '<li class="empty">No water point found.</li>';
   };
   $('#search').addEventListener('input', drawList);
+  $('#point-list').addEventListener('click', (event) => {
+    const chosen = points.find((p) => p.code === event.target.dataset.qr);
+    if (!chosen) return;
+    $('#qr-show').innerHTML = qrCard(chosen);
+    $('#qr-box').showModal();
+  });
   drawList();
 }
 

@@ -253,15 +253,7 @@ function drawDashboard() {
 // ---------- Water points and QR codes ----------
 function drawQrCodes() {
   $('#qr-note').hidden = !['localhost', '127.0.0.1'].includes(location.hostname);
-  $('#qr-list').innerHTML = points.map((p) => {
-    const link = new URL(`./?p=${encodeURIComponent(p.code)}`, location.href).href;
-    const qr = qrcode(0, 'M');
-    qr.addData(link);
-    qr.make();
-    return `<div class="qr-card" data-code="${esc(p.code)}"><h3>${esc(p.name)}${sampleTag(p)}</h3><p>${esc(p.area)} · ${esc(p.code)}</p>
-      <a href="${esc(link)}" target="_blank" aria-label="Open report form for ${esc(p.name)}">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}</a>
-      <p><b>Water point broken? Scan to report.</b></p><p lang="ur" dir="rtl">پانی کا پوائنٹ خراب ہے؟ اسکین کر کے بتائیں۔</p></div>`;
-  }).join('');
+  $('#qr-list').innerHTML = points.map(qrCard).join('');
 }
 
 $('#print').addEventListener('click', () => window.print());

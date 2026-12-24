@@ -74,8 +74,9 @@ button:disabled { opacity: .55; cursor: default; }
 .legend .pin { width: 22px; height: 22px; font-size: 12px; }
 
 .list { list-style: none; margin: 12px 0; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.list li { display: flex; align-items: center; }
 .list li + li { border-top: 1px solid var(--line); }
-.list a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; color: inherit; text-decoration: none; border-left: 7px solid var(--pink); transition: background .15s; }
+.list a { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; color: inherit; text-decoration: none; border-left: 7px solid var(--pink); transition: background .15s; }
 .list li:nth-child(4n+2) a { border-color: var(--saffron); }
 .list li:nth-child(4n+3) a { border-color: var(--teal); }
 .list li:nth-child(4n) a { border-color: #2e7d32; }
@@ -83,6 +84,8 @@ button:disabled { opacity: .55; cursor: default; }
 .status.new { background: #fde3e3; color: #a01f21; }
 .status.assigned { background: #fff0c9; color: #6b4700; }
 .status.ok { background: #dff5e2; color: #06601a; }
+.qr-button { flex: none; margin: 0 10px 0 4px; background: var(--plum); border-color: var(--saffron); color: #fff; }
+#qr-box { width: 340px; }
 .empty { padding: 16px; color: var(--soft); }
 
 /* ---------- Report form ---------- */

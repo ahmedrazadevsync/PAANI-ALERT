@@ -50,6 +50,17 @@ function pointMarker(point) {
   });
 }
 
+// The code opens this water point's report form. Used for printing and on the public page.
+function qrCard(point) {
+  const link = new URL(`./?p=${encodeURIComponent(point.code)}`, location.href).href;
+  const qr = qrcode(0, 'M');
+  qr.addData(link);
+  qr.make();
+  return `<div class="qr-card" data-code="${esc(point.code)}"><h3>${esc(point.name)}${sampleTag(point)}</h3><p>${esc(point.area)} · ${esc(point.code)}</p>
+    <a href="${esc(link)}" target="_blank" aria-label="Open report form for ${esc(point.name)}">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}</a>
+    <p><b>Water point broken? Scan to report.</b></p><p lang="ur" dir="rtl">پانی کا پوائنٹ خراب ہے؟ اسکین کر کے بتائیں۔</p></div>`;
+}
+
 function showMessage(element, text, kind = 'error') {
   element.textContent = text;
   element.className = `message ${kind}`;

@@ -7,7 +7,7 @@
   <title>Paani Alert</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header>
@@ -41,6 +41,7 @@
       <div>
       <label for="search">Find a water point</label>
       <input id="search" type="search" placeholder="Name, area or code">
+      <p class="hint">Press <b>QR</b> to show a water point's code, then scan it with a phone.</p>
       <ul id="point-list" class="list"></ul>
       </div>
       </div>
@@ -81,10 +82,13 @@
     </section>
   </main>
 
+  <dialog id="qr-box"><div id="qr-show"></div><form method="dialog"><button class="primary wide">Close</button></form></dialog>
+
   <script src="supabase.js"></script>
   <script src="leaflet.js"></script>
-  <script src="config.js?v=3"></script>
-  <script src="common.js?v=3"></script>
-  <script src="report.js?v=3"></script>
+  <script src="qrcode.js"></script>
+  <script src="config.js?v=4"></script>
+  <script src="common.js?v=4"></script>
+  <script src="report.js?v=4"></script>
 </body>
 </html>
