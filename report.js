@@ -3,6 +3,7 @@ let point = null;
 let photo = null;          // compressed JPEG
 let photoPath = null;      // set once uploaded, so a retry does not upload twice
 let aiFault = null;
+let aiPicked = false;      // true while the selected fault is the AI's choice, not the person's
 let photoTurn = 0;         // ignores late answers about a photo that was replaced
 
 start();
@@ -64,8 +65,9 @@ function showForm() {
     $('#open-note').hidden = false;
   }
   $('#faults').innerHTML = Object.entries(FAULTS).map(([id, f]) =>
-    `<label class="choice"><input type="radio" name="fault" value="${id}">
-      <span>${f.en}<br><span lang="ur" dir="rtl">${f.ur}</span></span></label>`).join('');
+    `<label class="choice ${id}"><input type="radio" name="fault" value="${id}">
+      <span class="icon" aria-hidden="true">${f.icon}</span><span>${f.en}<br><span lang="ur" dir="rtl">${f.ur}</span></span></label>`).join('');
+  $('#faults').addEventListener('change', () => { aiPicked = false; });
   $('#photo').addEventListener('change', choosePhoto);
   $('#report-form').addEventListener('submit', sendReport);
 }
@@ -97,21 +99,29 @@ function toBase64(blob) {
 async function choosePhoto() {
   const turn = ++photoTurn;
   photo = photoPath = aiFault = null;
+  if (aiPicked) $('input[name=fault]:checked').checked = false; // that suggestion was about the old photo
+  aiPicked = false;
   $('#preview').hidden = true;
   showMessage($('#ai-note'), '');
   showMessage($('#form-message'), '');
   const file = $('#photo').files[0];
-  if (!file) return;
+  if (!file) {
+    $('#send').disabled = false;
+    return;
+  }
 
   let small;
+  $('#send').disabled = true; // never send before the photo is ready
   try {
     small = await compress(file);
   } catch {
     if (turn !== photoTurn) return;
+    $('#send').disabled = false;
     $('#photo').value = '';
     return showMessage($('#form-message'), 'This photo could not be opened. Please try another one.');
   }
   if (turn !== photoTurn) return;
+  $('#send').disabled = false;
   photo = small;
   $('#preview').src = URL.createObjectURL(photo);
   $('#preview').hidden = false;
@@ -135,7 +145,10 @@ async function suggestFault(turn) {
   aiFault = result.fault;
   const name = FAULTS[aiFault].en;
   const chosen = $('input[name=fault]:checked');
-  if (!chosen) $(`input[name=fault][value=${aiFault}]`).checked = true;
+  if (!chosen) {
+    $(`input[name=fault][value=${aiFault}]`).checked = true;
+    aiPicked = true;
+  }
   showMessage($('#ai-note'), chosen
     ? `AI suggestion: ${name}. Your own choice is kept.`
     : `AI suggestion: ${name}. If this is wrong, choose the right one below.`, 'info');

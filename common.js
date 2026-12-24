@@ -1,11 +1,11 @@
 // Shared by the public page and the manager page.
 const FAULTS = {
-  no_water:    { en: 'No water',         ur: 'پانی نہیں آ رہا' },
-  leak:        { en: 'Leak',             ur: 'پانی لیک ہو رہا ہے' },
-  broken_tap:  { en: 'Broken tap',       ur: 'نل ٹوٹا ہوا ہے' },
-  dirty_water: { en: 'Dirty water',      ur: 'پانی گندا ہے' },
-  electric:    { en: 'Electric problem', ur: 'بجلی کا مسئلہ' },
-  other:       { en: 'Other',            ur: 'کوئی اور مسئلہ' },
+  no_water:    { icon: '🚱', en: 'No water',         ur: 'پانی نہیں آ رہا' },
+  leak:        { icon: '💦', en: 'Leak',             ur: 'پانی لیک ہو رہا ہے' },
+  broken_tap:  { icon: '🔧', en: 'Broken tap',       ur: 'نل ٹوٹا ہوا ہے' },
+  dirty_water: { icon: '🟤', en: 'Dirty water',      ur: 'پانی گندا ہے' },
+  electric:    { icon: '⚡', en: 'Electric problem', ur: 'بجلی کا مسئلہ' },
+  other:       { icon: '❓', en: 'Other',            ur: 'کوئی اور مسئلہ' },
 };
 
 const STATES = {

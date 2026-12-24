@@ -7,7 +7,7 @@
   <title>Paani Alert Manager</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header>
@@ -19,6 +19,7 @@
     <p id="page-message" class="message" role="status" hidden></p>
 
     <form id="login" class="card narrow" hidden>
+      <img class="login-art" src="art.svg" alt="" width="200" height="200">
       <h1>Manager login</h1>
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="username" required>
@@ -30,9 +31,9 @@
 
     <div id="app" hidden>
       <nav class="tabs">
-        <button data-tab="repairs" aria-pressed="true">Repairs</button>
-        <button data-tab="dashboard" aria-pressed="false">Dashboard</button>
-        <button data-tab="points" aria-pressed="false">Points &amp; QR</button>
+        <button data-tab="repairs" aria-pressed="true"><span aria-hidden="true">🔧</span> Repairs</button>
+        <button data-tab="dashboard" aria-pressed="false"><span aria-hidden="true">📊</span> Dashboard</button>
+        <button data-tab="points" aria-pressed="false"><span aria-hidden="true">📍</span> Points &amp; QR</button>
       </nav>
 
       <section id="tab-repairs">
@@ -84,8 +85,8 @@
   <script src="supabase.js"></script>
   <script src="leaflet.js"></script>
   <script src="qrcode.js"></script>
-  <script src="config.js"></script>
-  <script src="common.js"></script>
-  <script src="manager.js"></script>
+  <script src="config.js?v=3"></script>
+  <script src="common.js?v=3"></script>
+  <script src="manager.js?v=3"></script>
 </body>
 </html>

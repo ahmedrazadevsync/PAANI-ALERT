@@ -66,15 +66,35 @@ $('#logout').addEventListener('click', async () => {
 });
 
 // ---------- Data ----------
+// The database returns at most 1000 rows at a time.
+async function loadReports() {
+  const all = [];
+  for (;;) {
+    const { data, error } = await db.from('reports').select('*')
+      .order('created_at', { ascending: false }).order('id').range(all.length, all.length + 999);
+    if (error) throw error;
+    all.push(...data);
+    if (data.length < 1000) return all;
+  }
+}
+
+// Plays the entrance animation when the manager opens something, not on every automatic refresh.
+function animate(element) {
+  element.classList.remove('enter');
+  void element.offsetWidth;
+  element.classList.add('enter');
+  setTimeout(() => element.classList.remove('enter'), 1000);
+}
+
 async function refresh() {
   try {
     const [p, w, r] = await Promise.all([
       loadPoints(),
       db.from('workers').select('*').order('name'),
-      db.from('reports').select('*').order('created_at', { ascending: false }),
+      loadReports(),
     ]);
-    if (w.error || r.error) throw w.error ?? r.error;
-    [points, workers, reports] = [p, w.data, r.data];
+    if (w.error) throw w.error;
+    [points, workers, reports] = [p, w.data, r];
     showMessage($('#page-message'), '');
   } catch {
     return showMessage($('#page-message'), 'Could not load the latest data. Check your internet.');
@@ -90,6 +110,7 @@ for (const tab of document.querySelectorAll('.tabs button')) {
       other.setAttribute('aria-pressed', other === tab);
       $(`#tab-${other.dataset.tab}`).hidden = other !== tab;
     }
+    animate($(`#tab-${tab.dataset.tab}`));
     showMessage($('#page-message'), '');
   });
 }
@@ -97,7 +118,7 @@ for (const tab of document.querySelectorAll('.tabs button')) {
 // ---------- Repairs ----------
 function drawRepairs() {
   $('#status-filter').innerHTML = ['New', 'Assigned', 'Fixed'].map((status) =>
-    `<button data-status="${status}" aria-pressed="${status === filter}">${status} (${reports.filter((r) => r.status === status).length})</button>`).join('');
+    `<button class="${status.toLowerCase()}" data-status="${status}" aria-pressed="${status === filter}">${status} (${reports.filter((r) => r.status === status).length})</button>`).join('');
 
   const shown = reports.filter((r) => r.status === filter);
   $('#repairs').innerHTML = shown.map(repairCard).join('') || '<p class="empty">Nothing here.</p>';
@@ -124,10 +145,10 @@ function repairCard(report) {
     ? '<br><small>AI suggested the same fault</small>'
     : `<br><small>AI suggested ${FAULTS[report.ai_fault].en}; the person corrected it</small>`;
 
-  return `<article class="card" data-id="${report.id}">
+  return `<article class="card ${report.status.toLowerCase()}" data-id="${report.id}">
     <div class="row top">
       <div>
-        <h3>${FAULTS[report.fault].en}${sampleTag(report)}</h3>
+        <h3><span aria-hidden="true">${FAULTS[report.fault].icon}</span> ${FAULTS[report.fault].en}${sampleTag(report)}</h3>
         <p>${esc(place.name)}, ${esc(place.area)} · ${esc(place.code)}${ai}</p>
         ${report.note ? `<p class="note">${esc(report.note)}</p>` : ''}
         <p class="hint">${progress}</p>
@@ -159,6 +180,7 @@ $('#status-filter').addEventListener('click', (event) => {
   if (!status) return;
   filter = status;
   drawRepairs();
+  animate($('#repairs'));
 });
 
 $('#repairs').addEventListener('click', async (event) => {
@@ -192,9 +214,9 @@ $('#repairs').addEventListener('click', async (event) => {
 // ---------- Dashboard ----------
 $('#with-sample').addEventListener('change', drawDashboard);
 
-function bars(title, rows, format) {
+function bars(title, color, rows, format) {
   const top = Math.max(...rows.map((r) => r.value));
-  return `<div class="card"><h2>${title}</h2>${rows.length ? `<ul class="bars">${rows.map((r) =>
+  return `<div class="card chart ${color}"><h2>${title}</h2>${rows.length ? `<ul class="bars">${rows.map((r) =>
     `<li title="${esc(r.label)}: ${esc(format(r.value))}"><span>${esc(r.label)}</span>
       <span class="track"><i style="width:${(r.value / top) * 100}%"></i></span><b>${esc(format(r.value))}</b></li>`).join('')}</ul>`
     : '<p class="empty">Not enough data yet.</p>'}</div>`;
@@ -209,10 +231,10 @@ function drawDashboard() {
   const repairHours = (list) => average(list.map((r) => hoursBetween(r.created_at, r.fixed_at)));
   const assigned = used.filter((r) => r.assigned_at);
   const tiles = [
-    ['Open now', used.length - fixed.length],
-    ['Fixed', fixed.length],
-    ['Average time to fix', duration(repairHours(fixed))],
-    ['Average wait for a worker', duration(average(assigned.map((r) => hoursBetween(r.created_at, r.assigned_at))))],
+    ['🚨', 'red', 'Open now', used.length - fixed.length],
+    ['✅', 'green', 'Fixed', fixed.length],
+    ['⏱️', 'blue', 'Average time to fix', duration(repairHours(fixed))],
+    ['👷', 'amber', 'Average wait for a worker', duration(average(assigned.map((r) => hoursBetween(r.created_at, r.assigned_at))))],
   ];
   const descending = (a, b) => b.value - a.value;
   const byFault = Object.entries(FAULTS).map(([id, f]) => {
@@ -222,10 +244,10 @@ function drawDashboard() {
   const byPoint = points.map((p) => ({ label: `${p.name}, ${p.area}`, value: used.filter((r) => r.water_point_id === p.id).length }));
 
   $('#dashboard').innerHTML =
-    `<div class="tiles">${tiles.map(([label, value]) => `<div class="card"><span>${label}</span><strong>${value}</strong></div>`).join('')}</div>`
-    + bars('What breaks most', byFault.filter((f) => f.value).sort(descending), (v) => `${v} ${v === 1 ? 'report' : 'reports'}`)
-    + bars('Average time from report to fixed', byFault.filter((f) => f.hours !== null).map((f) => ({ label: f.label, value: f.hours })).sort(descending), duration)
-    + bars('Water points with most faults', byPoint.filter((p) => p.value).sort(descending).slice(0, 5), (v) => `${v} ${v === 1 ? 'report' : 'reports'}`);
+    `<div class="tiles">${tiles.map(([icon, color, label, value]) => `<div class="card ${color}"><span><i aria-hidden="true">${icon}</i> ${label}</span><strong>${value}</strong></div>`).join('')}</div>`
+    + bars('What breaks most', 'pink', byFault.filter((f) => f.value).sort(descending), (v) => `${v} ${v === 1 ? 'report' : 'reports'}`)
+    + bars('Average time from report to fixed', 'orange', byFault.filter((f) => f.hours !== null).map((f) => ({ label: f.label, value: f.hours })).sort(descending), duration)
+    + bars('Water points with most faults', 'teal', byPoint.filter((p) => p.value).sort(descending).slice(0, 5), (v) => `${v} ${v === 1 ? 'report' : 'reports'}`);
 }
 
 // ---------- Water points and QR codes ----------

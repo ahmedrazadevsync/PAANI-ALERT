@@ -7,7 +7,7 @@
   <title>Paani Alert</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header>
@@ -19,22 +19,34 @@
     <p id="page-message" class="message" role="status" hidden></p>
 
     <section id="map-view" hidden>
+      <div class="hero">
+      <img class="art" src="art.svg" alt="" width="200" height="200">
+      <div>
+      <p class="urdu-title" lang="ur" dir="rtl">پانی الرٹ</p>
       <h1>Is a water point broken?</h1>
       <p class="lead">Scan the QR code on the water point, or choose it below.</p>
       <p class="lead" lang="ur" dir="rtl">پانی کا پوائنٹ خراب ہے؟ کیو آر کوڈ اسکین کریں یا نیچے سے چنیں۔</p>
+      </div>
+      </div>
       <p id="sample-note" class="message info" hidden>Points marked <b>Sample</b> are invented for this demo. They are not real Saylani water points.</p>
+      <div class="split">
+      <div>
       <div id="map" class="map" aria-label="Map of water points"></div>
       <p class="legend">
         <span><i class="pin new">!</i> Fault reported</span>
         <span><i class="pin assigned">…</i> Being repaired</span>
         <span><i class="pin ok">✓</i> No open fault</span>
       </p>
+      </div>
+      <div>
       <label for="search">Find a water point</label>
       <input id="search" type="search" placeholder="Name, area or code">
       <ul id="point-list" class="list"></ul>
+      </div>
+      </div>
     </section>
 
-    <section id="report-view" hidden>
+    <section id="report-view" class="form-page" hidden>
       <p><a href="./">← All water points</a></p>
       <h1 id="point-name"></h1>
       <p id="point-info" class="lead"></p>
@@ -61,7 +73,7 @@
     </section>
 
     <section id="done-view" class="done" hidden>
-      <div class="big-mark">✓</div>
+      <div class="mark-ring"><div class="big-mark">✓</div></div>
       <h1 tabindex="-1">Report sent. Thank you!</h1>
       <p lang="ur" dir="rtl">شکریہ! آپ کی رپورٹ مل گئی ہے۔</p>
       <p>The manager can now see it and assign a worker.</p>
@@ -71,8 +83,8 @@
 
   <script src="supabase.js"></script>
   <script src="leaflet.js"></script>
-  <script src="config.js"></script>
-  <script src="common.js"></script>
-  <script src="report.js"></script>
+  <script src="config.js?v=3"></script>
+  <script src="common.js?v=3"></script>
+  <script src="report.js?v=3"></script>
 </body>
 </html>
