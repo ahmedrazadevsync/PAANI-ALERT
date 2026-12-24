@@ -46,7 +46,7 @@ function pointMarker(point) {
   const state = pointState(point);
   return L.marker([point.lat, point.lng], {
     title: `${point.name}: ${state.label}`,
-    icon: L.divIcon({ className: '', iconSize: [32, 32], html: `<span class="pin ${state.cls}">${state.mark}</span>` }),
+    icon: L.divIcon({ className: '', iconSize: [38, 38], iconAnchor: [19, 46], popupAnchor: [0, -42], html: `<span class="drop ${state.cls}"><b>${state.mark}</b></span>` }),
   });
 }
 

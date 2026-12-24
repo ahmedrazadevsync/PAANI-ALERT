@@ -75,6 +75,17 @@ button:active, .button:active { transform: scale(.97); }
 button:disabled { opacity: .55; cursor: default; }
 .primary, .leaflet-container a.primary { background: linear-gradient(120deg, var(--pink), var(--plum)) border-box; border-color: transparent; color: #fff; }
 .leaflet-popup .button { margin-top: 8px; }
+.hero h1 { font-size: 30px; text-wrap: balance; }
+.hero h1 span { display: block; color: var(--saffron); }
+.story { display: grid; gap: 10px; margin: 14px 0 18px; text-align: left; }
+.story p { margin: 0; padding: 10px 14px; background: rgb(0 0 0 / .24); border-left: 5px solid #ff8a65; border-radius: 10px; }
+.story p + p { border-left-color: #4dd0e1; }
+.story b { display: block; }
+.hero-actions { display: grid; gap: 10px; }
+.hero-actions .button { text-align: center; }
+.report-button { background: var(--saffron); border-color: #fff; color: var(--ink); font-size: 21px; font-weight: 800; padding: 13px 24px; box-shadow: 0 6px 20px rgb(0 0 0 / .35); }
+.report-button span { font-size: 16px; margin-left: 6px; }
+.ghost { background: none; border-color: rgb(255 255 255 / .75); color: #fff; }
 .plain { border: 0; background: none; }
 .wide { width: 100%; margin-top: 16px; }
 :focus-visible { outline: 3px solid #0277bd; outline-offset: 2px; }
@@ -87,14 +98,32 @@ button:disabled { opacity: .55; cursor: default; }
 
 /* ---------- Map and list ---------- */
 .map { height: 340px; border-radius: 14px; border: 1px solid var(--line); margin: 12px 0; z-index: 0; box-shadow: var(--shadow); }
+.map-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-top: 28px; }
+.map-head h2 { font-size: 24px; font-weight: 800; margin: 0; }
+#near { background: var(--teal); border-color: var(--teal); color: #fff; }
+#map-filter button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; }
+#map-filter .pin { width: 22px; height: 22px; font-size: 12px; }
+.map-frame { position: relative; overflow: hidden; margin: 12px 0; padding: 18px 4px 4px; background: var(--plum); border-radius: 18px; box-shadow: 0 8px 26px rgb(74 20 140 / .28); }
+.map-frame::before { content: ""; position: absolute; inset: 0 0 auto; height: 14px; background: var(--band) repeat-x; }
+.map-frame .map { margin: 0; border: 0; box-shadow: none; }
+.map-frame .leaflet-tile-pane { filter: saturate(.55) brightness(1.04); }
+.drop { position: relative; display: grid; place-items: center; width: 38px; height: 38px; color: #fff; font-size: 17px; transform-origin: 50% 46px; transition: transform .2s; }
+.drop::before { content: ""; position: absolute; inset: 0; background: var(--ok); border: 3px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: -3px 3px 8px rgb(0 0 0 / .4); }
+.drop::after { content: ""; position: absolute; z-index: -1; left: 13px; top: 40px; width: 12px; height: 12px; border-radius: 50%; }
+.drop b { position: relative; }
+.drop.new::before { background: var(--new); }
+.drop.new::after { animation: pulse 1.8s infinite; }
+.drop.assigned { color: var(--ink); }
+.drop.assigned::before { background: var(--assigned); }
+.drop.lift { transform: scale(1.35); }
+.map-frame .leaflet-popup-content-wrapper { border: 2px solid var(--saffron); border-radius: 16px; }
+.map-frame .leaflet-popup-content { font: 15px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--ink); min-width: 170px; }
+.popup-name { display: block; font-size: 18px; margin-top: 8px; }
 .map.small { height: 260px; }
 .pin { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px #0006; color: #fff; font-weight: 800; font-style: normal; }
 .pin.new { background: var(--new); }
 .pin.assigned { background: var(--assigned); color: var(--ink); }
 .pin.ok { background: var(--ok); }
-.map .pin.new { animation: pulse 1.8s infinite; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
-.legend .pin { width: 22px; height: 22px; font-size: 12px; }
 
 .list { list-style: none; margin: 12px 0; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
 .list li { display: flex; align-items: center; }
@@ -145,7 +174,8 @@ button:disabled { opacity: .55; cursor: default; }
 .tabs [aria-pressed=true] { background: var(--plum); border-color: var(--saffron); color: #fff; }
 .chips .new[aria-pressed=true] { background: var(--new); border-color: var(--new); color: #fff; }
 .chips .assigned[aria-pressed=true] { background: var(--assigned); border-color: var(--assigned); }
-.chips .fixed[aria-pressed=true] { background: var(--ok); border-color: var(--ok); color: #fff; }
+.chips .all[aria-pressed=true] { background: var(--plum); border-color: var(--plum); color: #fff; }
+.chips .ok[aria-pressed=true], .chips .fixed[aria-pressed=true] { background: var(--ok); border-color: var(--ok); color: #fff; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .row.top { align-items: flex-start; }
 .note { background: var(--cream); padding: 8px; border-radius: 6px; overflow-wrap: anywhere; }
@@ -226,6 +256,9 @@ details form .primary { margin-top: 16px; }
   .hero { display: flex; align-items: center; gap: 32px; padding: 24px 36px 48px; text-align: left; }
   .hero > div { flex: 1; }
   .hero .urdu-title { font-size: 46px; }
+  .hero h1 { font-size: 38px; }
+  .story { grid-template-columns: 1fr 1fr; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; }
   .art { width: 210px; height: 210px; }
   .map { height: 440px; }
   .form-page { max-width: 640px; margin: 0 auto; }

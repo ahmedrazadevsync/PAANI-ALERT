@@ -38,18 +38,23 @@ function welcome() {
 start();
 
 async function start() {
-  if (!new URLSearchParams(location.search).has('p')) welcome();
+  const code = new URLSearchParams(location.search).get('p');
+  const loading = code ? $('#page-message') : $('#home-message');
+  if (!code) {
+    $('#home-view').hidden = false; // the introduction does not wait for the database
+    welcome();
+  }
   if (!configured) return showMessage($('#page-message'), 'This site is not connected to its database yet.');
-  showMessage($('#page-message'), 'Loading…', 'info');
+  showMessage(loading, 'Loading…', 'info');
   let points;
   try {
     points = await loadPoints();
   } catch {
+    showMessage(loading, '');
     return showMessage($('#page-message'), 'Could not load water points. Check your internet and reload the page.');
   }
-  showMessage($('#page-message'), '');
+  showMessage(loading, '');
 
-  const code = new URLSearchParams(location.search).get('p');
   point = points.find((p) => p.code === code?.trim().toUpperCase());
   if (point) return showForm();
   if (code) showMessage($('#page-message'), `No water point has the code "${code}". Please choose it below.`);
@@ -57,29 +62,93 @@ async function start() {
 }
 
 function showMap(points) {
-  $('#map-view').hidden = false;
+  $('#home-view').hidden = $('#map-view').hidden = false;
   $('#sample-note').hidden = !points.some((p) => p.is_sample);
 
   const map = makeMap('map');
+  map.scrollWheelZoom.disable(); // so the mouse wheel scrolls the page, not the map
   const link = (p) => `?p=${encodeURIComponent(p.code)}`;
-  for (const p of points) {
-    pointMarker(p).addTo(map).bindPopup(
-      `<b>${esc(p.name)}</b>${sampleTag(p)}<br>${esc(p.area)} · ${pointState(p).label}<br>
-       <a class="button primary" href="${esc(link(p))}">Report a fault</a>`);
-  }
-  if (points.length) map.fitBounds(points.map((p) => [p.lat, p.lng]), { padding: [30, 30], maxZoom: 15 });
+  const markers = new Map(points.map((p) => [p.code, pointMarker(p).bindPopup(
+    `<span class="status ${pointState(p).cls}">${pointState(p).mark} ${pointState(p).label}</span>
+     <b class="popup-name">${esc(p.name)}${sampleTag(p)}</b>${esc(p.area)} &middot; ${esc(p.code)}<br>
+     <a class="button primary" href="${esc(link(p))}">Report a fault</a>`)]));
+  if (points.length) map.fitBounds(points.map((p) => [p.lat, p.lng]), { paddingTopLeft: [40, 60], paddingBottomRight: [40, 30], maxZoom: 15 });
 
-  const drawList = () => {
+  let filter = 'all';
+  let distances = null; // kilometres by code, once the person shares their location
+  const filters = [{ cls: 'all', label: 'All' }, STATES.new, STATES.assigned, STATES.ok];
+
+  // The buttons, the map and the list always show the same water points.
+  const draw = () => {
+    $('#map-filter').innerHTML = filters.map((f) => {
+      const count = f.cls === 'all' ? points.length : points.filter((p) => pointState(p) === f).length;
+      return `<button type="button" class="${f.cls}" data-filter="${f.cls}" aria-pressed="${f.cls === filter}">
+        ${f.mark ? `<i class="pin ${f.cls}" aria-hidden="true">${f.mark}</i>` : ''}${f.label} <b>${count}</b></button>`;
+    }).join('');
+
     const query = $('#search').value.trim().toLowerCase();
-    const found = points.filter((p) => `${p.name} ${p.area} ${p.code}`.toLowerCase().includes(query));
+    const found = points.filter((p) => (filter === 'all' || pointState(p).cls === filter)
+      && `${p.name} ${p.area} ${p.code}`.toLowerCase().includes(query));
+    if (distances) found.sort((a, b) => distances[a.code] - distances[b.code]);
+    for (const p of points) {
+      if (found.includes(p)) markers.get(p.code).addTo(map); else markers.get(p.code).remove();
+    }
     $('#point-list').innerHTML = found.map((p) => {
       const state = pointState(p);
-      return `<li><a href="${esc(link(p))}">
-        <span><b>${esc(p.name)}</b>${sampleTag(p)}<br><small>${esc(p.area)} · ${esc(p.code)}</small></span>
+      const away = distances ? ` &middot; ${distances[p.code].toFixed(1)} km away` : '';
+      return `<li data-code="${esc(p.code)}"><a href="${esc(link(p))}">
+        <span><b>${esc(p.name)}</b>${sampleTag(p)}<br><small>${esc(p.area)} &middot; ${esc(p.code)}${away}</small></span>
         <span class="status ${state.cls}">${state.mark} ${state.label}</span></a>
         <button class="qr-button" data-qr="${esc(p.code)}" aria-label="Show QR code for ${esc(p.name)}">QR</button></li>`;
     }).join('') || '<li class="empty">No water point found.</li>';
   };
+
+  $('#map-filter').addEventListener('click', (event) => {
+    const chosen = event.target.closest('button')?.dataset.filter;
+    if (!chosen) return;
+    filter = chosen;
+    draw();
+    $(`#map-filter [data-filter=${chosen}]`).focus();
+  });
+
+  // Pointing at a row in the list lifts its drop on the map.
+  let lifted = null;
+  const lift = (event) => {
+    lifted?.classList.remove('lift');
+    const code = event.type === 'mouseover' && event.target.closest('li')?.dataset.code;
+    lifted = code ? markers.get(code).getElement()?.querySelector('.drop') : null;
+    lifted?.classList.add('lift');
+  };
+  $('#point-list').addEventListener('mouseover', lift);
+  $('#point-list').addEventListener('mouseleave', lift);
+
+  // The location is used only inside this page. It is never sent or saved.
+  let youAreHere = null;
+  $('#near').hidden = !points.length;
+  $('#near').addEventListener('click', () => {
+    const failed = () => {
+      $('#near').disabled = false;
+      showMessage($('#map-message'), 'Location not available. Please choose a water point from the list.');
+    };
+    if (!navigator.geolocation) return failed();
+    $('#near').disabled = true;
+    showMessage($('#map-message'), 'Finding your location…', 'info');
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      $('#near').disabled = false;
+      const here = L.latLng(coords.latitude, coords.longitude);
+      distances = Object.fromEntries(points.map((p) => [p.code, map.distance(here, [p.lat, p.lng]) / 1000]));
+      const nearest = points.reduce((a, b) => (distances[b.code] < distances[a.code] ? b : a));
+      filter = 'all';
+      $('#search').value = '';
+      draw();
+      youAreHere?.remove();
+      youAreHere = L.circleMarker(here, { radius: 9, color: '#fff', weight: 3, fillColor: '#0277bd', fillOpacity: 1 })
+        .bindTooltip('You are here').addTo(map);
+      map.setView([nearest.lat, nearest.lng], 14);
+      markers.get(nearest.code).openPopup();
+      showMessage($('#map-message'), `Nearest: ${nearest.name}, ${nearest.area} (${distances[nearest.code].toFixed(1)} km away).`, 'info');
+    }, failed, { enableHighAccuracy: true, timeout: 10000 });
+  });
   const drawCodes = (list) => { $('#public-qr').innerHTML = list.map(qrCard).join(''); };
   drawCodes(points.slice(0, 6));
   $('#all-qr').hidden = points.length <= 6;
@@ -88,17 +157,17 @@ function showMap(points) {
     drawCodes(points);
     $('#all-qr').hidden = true;
   });
-  // The page was empty until now, so go to the section named in the link again.
+  draw();
+  // The map was hidden until now, so go to the section named in the link again.
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
-  $('#search').addEventListener('input', drawList);
+  $('#search').addEventListener('input', draw);
   $('#point-list').addEventListener('click', (event) => {
     const chosen = points.find((p) => p.code === event.target.dataset.qr);
     if (!chosen) return;
     $('#qr-show').innerHTML = qrCard(chosen);
     $('#qr-box').showModal();
   });
-  drawList();
 }
 
 function showForm() {

@@ -7,7 +7,7 @@
   <title>Paani Alert</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body id="top">
   <header>
@@ -25,28 +25,38 @@
   <main>
     <p id="page-message" class="message" role="status" hidden></p>
 
-    <section id="map-view" hidden>
-      <div class="hero">
+    <section id="home-view" class="hero" hidden>
       <img class="art" src="art.svg" alt="" width="200" height="200">
-      <div>
-      <p class="urdu-title" lang="ur" dir="rtl">پانی الرٹ</p>
-      <h1>Is a water point broken?</h1>
-      <p class="lead">Scan the QR code on the water point, or choose it below.</p>
-      <p class="lead" lang="ur" dir="rtl">پانی کا پوائنٹ خراب ہے؟ کیو آر کوڈ اسکین کریں یا نیچے سے چنیں۔</p>
+      <div class="hero-text">
+        <p class="urdu-title" lang="ur" dir="rtl">&#x67E;&#x627;&#x646;&#x6CC; &#x627;&#x644;&#x631;&#x679;</p>
+        <h1>Broken water point? <span>Tell the people who can fix it.</span></h1>
+        <div class="story">
+          <p><b>The problem</b> A water point can stay broken for days because nobody knows who to tell.</p>
+          <p><b>Our solution</b> Scan its QR code and send a photo. AI suggests the fault, and a manager follows it until it is fixed.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="button report-button" href="#find">&#x1F6A8; Report a Fault <span lang="ur" dir="rtl">&#x62E;&#x631;&#x627;&#x628;&#x6CC; &#x628;&#x62A;&#x627;&#x626;&#x6CC;&#x6BA;</span></a>
+          <a class="button ghost" href="#points">See the live map</a>
+        </div>
       </div>
-      </div>
+    </section>
+    <p id="home-message" class="message" role="status" hidden></p>
+
+    <section id="map-view" hidden>
       <p id="sample-note" class="message info" hidden>Points marked <b>Sample</b> are invented for this demo. They are not real Saylani water points.</p>
-      <div id="points" class="split">
-      <div>
-      <div id="map" class="map" aria-label="Map of water points"></div>
-      <p class="legend">
-        <span><i class="pin new">!</i> Fault reported</span>
-        <span><i class="pin assigned">…</i> Being repaired</span>
-        <span><i class="pin ok">✓</i> No open fault</span>
-      </p>
+      <div id="points" class="map-head">
+        <div>
+          <h2>Karachi water points, live</h2>
+          <p class="lead">Tap a drop on the map to see its status or report a fault.</p>
+        </div>
+        <button id="near" type="button">&#x1F4CD; Nearest to me</button>
       </div>
-      <div>
-      <label for="search">Find a water point</label>
+      <p id="map-message" class="message" role="status" hidden></p>
+      <div id="map-filter" class="chips" role="group" aria-label="Filter water points by status"></div>
+      <div class="split">
+      <div class="map-frame"><div id="map" class="map" aria-label="Map of water points"></div></div>
+      <div id="find">
+      <label for="search">Which water point is broken?</label>
       <input id="search" type="search" placeholder="Name, area or code">
       <p class="hint">Press <b>QR</b> to show a water point's code, then scan it with a phone.</p>
       <ul id="point-list" class="list"></ul>
@@ -140,8 +150,8 @@
   <script src="supabase.js"></script>
   <script src="leaflet.js"></script>
   <script src="qrcode.js"></script>
-  <script src="config.js?v=5"></script>
-  <script src="common.js?v=5"></script>
-  <script src="report.js?v=5"></script>
+  <script src="config.js?v=6"></script>
+  <script src="common.js?v=6"></script>
+  <script src="report.js?v=6"></script>
 </body>
 </html>
